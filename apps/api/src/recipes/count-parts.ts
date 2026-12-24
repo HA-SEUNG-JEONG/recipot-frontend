@@ -10,6 +10,6 @@ export function countParts(partsText: string): number {
       .replace(/\([^)]*\)/g, (group) => group.replace(/[,/]/g, ' '))
       // 숫자 사이의 빗금(1/2개)도 나누지 않는다
       .split(/[,\n]|(?<!\d)\/|\/(?!\d)/)
-      .filter((part) => /\d|약간|적당/.test(part)).length
+      .filter((part) => /[\d¼-¾⅐-⅞]|약간|적당/.test(part)).length
   );
 }

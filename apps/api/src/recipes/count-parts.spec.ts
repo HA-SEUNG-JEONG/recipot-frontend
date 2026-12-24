@@ -14,4 +14,8 @@ describe('countParts', () => {
   it('괄호 안과 분수의 쉼표·빗금은 나누지 않는다', () => {
     expect(countParts('연두부 75g(3/4모, 1팩), 달걀 1/2개')).toBe(2);
   });
+
+  it('분수 문자(½, ¼)로 적은 분량도 센다', () => {
+    expect(countParts('고추장(½Ts), 고춧가루(¼Ts), 꿀(⅓컵)')).toBe(3);
+  });
 });
