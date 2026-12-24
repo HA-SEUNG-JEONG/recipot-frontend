@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import { notFound } from 'next/navigation';
+import { Photo } from '@/components/photo';
 import { getRecipe } from '@/lib/api';
+import { splitParts } from '@/lib/parts';
 
 async function load(params: PageProps<'/recipes/[id]'>['params']) {
   const { id } = await params;
@@ -36,64 +37,85 @@ export default async function RecipePage({
 
   return (
     <article>
-      <p className="mt-4 text-sm text-muted">{recipe.category}</p>
-      <h1 className="text-2xl font-bold">{recipe.name}</h1>
+      <p className="mt-8 text-sm font-semibold text-accent">
+        {recipe.category}
+      </p>
+      <h1 className="mt-1 font-display text-4xl leading-tight sm:text-5xl">
+        {recipe.name}
+      </h1>
       {recipe.imageUrl && (
-        <div className="relative mt-4 aspect-4/3 overflow-hidden rounded-2xl">
-          <Image
-            src={recipe.imageUrl}
-            alt={recipe.name}
-            fill
-            sizes="(min-width: 768px) 768px, 100vw"
-            className="object-cover"
-            preload
-          />
-        </div>
+        <Photo
+          src={recipe.imageUrl}
+          alt={recipe.name}
+          sizes="(min-width: 896px) 856px, 100vw"
+          preload
+          className="mt-6 aspect-4/3 sm:aspect-video"
+        />
       )}
 
-      <h2 className="mt-8 text-lg font-bold">재료</h2>
-      <p className="mt-2 whitespace-pre-line">{recipe.partsText}</p>
+      <div className="mt-10 grid gap-10 sm:grid-cols-3">
+        <section>
+          <h2 className="border-b-2 border-ink pb-2 font-display text-xl">
+            재료
+          </h2>
+          <ul>
+            {splitParts(recipe.partsText).map((part, index) => (
+              <li key={index} className="border-b border-line py-2">
+                {part}
+              </li>
+            ))}
+          </ul>
+          {nutrition.length > 0 && (
+            <dl className="mt-8 text-sm">
+              {nutrition.map(([label, value, unit]) => (
+                <div
+                  key={label}
+                  className="flex justify-between border-b border-line py-1"
+                >
+                  <dt className="text-muted">{label}</dt>
+                  <dd className="tabular-nums">
+                    {value}
+                    {unit}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </section>
 
-      <h2 className="mt-8 text-lg font-bold">만드는 법</h2>
-      <ol className="mt-2 space-y-6">
-        {recipe.steps.map((step) => (
-          <li key={step.order}>
-            <p>
-              <span className="mr-2 font-bold text-accent">{step.order}</span>
-              {step.text}
+        <section className="sm:col-span-2">
+          <h2 className="border-b-2 border-ink pb-2 font-display text-xl">
+            만드는 법
+          </h2>
+          <ol>
+            {recipe.steps.map((step) => (
+              <li
+                key={step.order}
+                className="flex gap-4 border-b border-line py-5"
+              >
+                <span className="font-display text-3xl leading-none text-accent">
+                  {step.order}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="leading-relaxed">{step.text}</p>
+                  {step.imageUrl && (
+                    <Photo
+                      src={step.imageUrl}
+                      sizes="(min-width: 640px) 320px, 100vw"
+                      className="mt-3 aspect-4/3 w-full max-w-xs"
+                    />
+                  )}
+                </div>
+              </li>
+            ))}
+          </ol>
+          {recipe.tip && (
+            <p className="mt-8 whitespace-pre-line font-display text-lg leading-relaxed">
+              {recipe.tip}
             </p>
-            {step.imageUrl && (
-              <div className="relative mt-2 aspect-4/3 w-full max-w-sm overflow-hidden rounded-xl">
-                <Image
-                  src={step.imageUrl}
-                  alt=""
-                  fill
-                  sizes="(min-width: 640px) 384px, 100vw"
-                  className="object-cover"
-                />
-              </div>
-            )}
-          </li>
-        ))}
-      </ol>
-
-      {recipe.tip && (
-        <p className="mt-8 rounded-xl bg-accent-soft p-4">{recipe.tip}</p>
-      )}
-      {nutrition.length > 0 && (
-        <dl className="mt-6 flex flex-wrap gap-4 text-sm">
-          {nutrition.map(([label, value, unit]) => (
-            <div key={label} className="flex gap-1">
-              <dt className="text-muted">{label}</dt>
-              <dd>
-                {value}
-                {unit}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      )}
-      <p className="mt-6 text-sm text-muted">출처: 식품의약품안전처</p>
+          )}
+        </section>
+      </div>
     </article>
   );
 }

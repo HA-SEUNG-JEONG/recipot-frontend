@@ -1,20 +1,29 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-canvas: #fbf8f3;
-  --color-surface: #ffffff;
-  --color-ink: #22201c;
-  --color-muted: #6b655c;
-  --color-line: #e7e0d5;
-  --color-accent: #c2500f;
-  --color-accent-soft: #fdeee3;
-  --font-sans:
-    -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard',
-    'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --color-canvas: oklch(0.975 0.006 125);
+  --color-surface: oklch(0.995 0.003 125);
+  --color-ink: oklch(0.23 0.025 150);
+  --color-muted: oklch(0.47 0.02 150);
+  --color-line: oklch(0.89 0.012 135);
+  --color-accent: oklch(0.52 0.18 27);
+  --font-sans: 'Pretendard Variable', 'Apple SD Gothic Neo', sans-serif;
+}
+
+/* 제목: 본문과 같은 글꼴을 굵기와 자간으로 구분 */
+@utility font-display {
+  font-weight: 800;
+  letter-spacing: -0.02em;
 }
 
 body {
   background: var(--color-canvas);
   color: var(--color-ink);
   word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
 }
