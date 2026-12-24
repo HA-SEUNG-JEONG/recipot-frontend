@@ -1,72 +1,17 @@
 {
-  "name": "next-base",
-  "version": "0.1.0",
+  "name": "energy-recipe",
   "private": true,
-  "packageManager": "pnpm@8.15.4",
-  "type": "module",
+  "packageManager": "pnpm@10.34.10",
   "scripts": {
-    "dev": "turbo run dev --parallel",
-    "dev:web": "turbo run dev --filter=web",
-    "dev:mobile": "turbo run dev --filter=mobile",
-    "build": "turbo run build",
-    "test": "turbo run test",
-    "test:ci": "turbo run test -- --coverage",
-    "start": "turbo run start",
-    "lint": "turbo run lint",
-    "lint:fix": "turbo run lint -- --fix",
+    "dev": "pnpm -r --parallel dev",
+    "build": "pnpm -r build",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
     "format": "prettier --write .",
-    "typecheck": "turbo run typecheck",
-    "type-check": "turbo run typecheck",
-    "web": "pnpm --filter web",
-    "mobile": "pnpm --filter mobile",
-    "clean": "rm -rf node_modules apps/*/node_modules packages/*/node_modules"
-  },
-  "dependencies": {
-    "axios": "^1.7.7",
-    "next": "15.3.8",
-    "react": "18.3.1",
-    "react-dom": "18.3.1"
-  },
-  "husky": {
-    "hooks": {
-      "pre-commit": "lint-staged"
-    }
-  },
-  "lint-staged": {
-    "*.{js,ts,tsx}": [
-      "prettier --write",
-      "eslint --fix",
-      "git add"
-    ]
+    "format:check": "prettier --check ."
   },
   "devDependencies": {
-    "@eslint/eslintrc": "^3.3.1",
-    "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
-    "@types/react": "^18",
-    "@types/react-dom": "^18",
-    "@typescript-eslint/eslint-plugin": "^8.31.0",
-    "@typescript-eslint/parser": "^8.31.0",
-    "class-variance-authority": "^0.7.1",
-    "eslint": "^9.25.1",
-    "eslint-config-next": "15.3.1",
-    "eslint-config-prettier": "^10.1.2",
-    "eslint-plugin-import": "^2.31.0",
-    "eslint-plugin-jsx-a11y": "^6.10.2",
-    "eslint-plugin-perfectionist": "^4.12.2",
-    "eslint-plugin-prettier": "^5.2.6",
-    "eslint-plugin-react": "^7.37.5",
-    "eslint-plugin-react-hooks": "^5.2.0",
-    "eslint-plugin-react-perf": "^3.3.3",
-    "eslint-plugin-security": "^3.0.1",
-    "eslint-plugin-simple-import-sort": "^12.1.1",
-    "eslint-plugin-sonarjs": "^3.0.2",
-    "eslint-plugin-unused-imports": "^4.1.4",
-    "globals": "^16.3.0",
-    "prettier": "^3.5.3",
-    "prettier-plugin-tailwindcss": "^0.6.14",
-    "tailwindcss": "^4",
-    "turbo": "^2.5.1",
-    "typescript": "^5"
+    "prettier": "^3.10.3"
   }
 }
