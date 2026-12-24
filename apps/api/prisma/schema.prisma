@@ -1,0 +1,61 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Recipe {
+  id        Int     @id @default(autoincrement())
+  sourceSeq String  @unique
+  name      String
+  category  String
+  partsText String
+  imageUrl  String?
+  stepCount Int
+  partCount Int     @default(0)
+  tip       String?
+  kcal      Float?
+  carbs     Float?
+  protein   Float?
+  fat       Float?
+  sodium    Float?
+
+  steps       Step[]
+  ingredients RecipeIngredient[]
+}
+
+model Step {
+  id       Int     @id @default(autoincrement())
+  recipeId Int
+  order    Int
+  text     String
+  imageUrl String?
+
+  recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@unique([recipeId, order])
+}
+
+model Ingredient {
+  id      Int      @id @default(autoincrement())
+  name    String   @unique
+  group   String
+  aliases String[]
+
+  recipes RecipeIngredient[]
+}
+
+model RecipeIngredient {
+  recipeId     Int
+  ingredientId Int
+
+  recipe     Recipe     @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  ingredient Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
+
+  @@id([recipeId, ingredientId])
+  @@index([ingredientId])
+}

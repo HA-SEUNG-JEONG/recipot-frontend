@@ -1,35 +1,18 @@
-import baseConfig from '../../.config/eslint.config.mjs';
+import { defineConfig, globalIgnores } from 'eslint/config';
+import nextVitals from 'eslint-config-next/core-web-vitals';
+import nextTs from 'eslint-config-next/typescript';
 
-export default [
-  ...baseConfig.map(config => {
-    // TypeScript 프로젝트 경로를 웹 앱에 맞게 수정
-    if (config.languageOptions?.parserOptions?.project) {
-      return {
-        ...config,
-        languageOptions: {
-          ...config.languageOptions,
-          parserOptions: {
-            ...config.languageOptions.parserOptions,
-            project: './tsconfig.json',
-            // tsconfigRootDir: import.meta.dirname,
-          },
-        },
-      };
-    }
-    return config;
-  }),
-  {
-    ignores: ['node_modules/', '.next/', 'dist/', 'build/'],
-  },
-  {
-    rules: {
-      'import/no-relative-parent-imports': 'off',
-    },
-  },
-  {
-    files: ['tailwind.config.cjs', 'postcss.config.cjs'],
-    languageOptions: {
-      parserOptions: { project: null },
-    },
-  },
-];
+const eslintConfig = defineConfig([
+  ...nextVitals,
+  ...nextTs,
+  // Override default ignores of eslint-config-next.
+  globalIgnores([
+    // Default ignores of eslint-config-next:
+    '.next/**',
+    'out/**',
+    'build/**',
+    'next-env.d.ts',
+  ]),
+]);
+
+export default eslintConfig;

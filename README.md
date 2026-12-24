@@ -1,54 +1,39 @@
-## Recipot Monorepo
+# energy-recipe (임시 이름)
 
-### 개발 실행
+기분 선택 → 재료 2개 이상 선택 → 추천 목록 → 상세. 레시피 출처: 식품의약품안전처 `COOKRCP01`.
 
-- 웹(Next.js):
-  - 개발 서버: `pnpm web dev` (http://localhost:3000)
-  - 빌드/실행: `pnpm web build` / `pnpm web start`
+## 로컬 실행
 
-- 모바일(Expo):
-  - 개발 서버: `pnpm mobile dev`
-  - 네이티브 빌드: `pnpm mobile ios` / `pnpm mobile android`
+```bash
+cp .env.example .env              # 비밀번호와 FOODSAFETY_API_KEY 입력
+docker compose up -d
+pnpm install
+pnpm --filter api db:deploy
+pnpm --filter api typecheck       # Prisma Client 생성 포함
+pnpm --filter api db:import
+pnpm dev                          # web :3000, api :4000
+```
 
-- 전체(모노레포):
-  - 병렬 개발: `pnpm dev`
-  - 전체 빌드/실행: `pnpm build` / `pnpm start`
-  - 린트/타입체크: `pnpm lint` / `pnpm typecheck`
+`FOODSAFETY_API_KEY=sample` 로 두면 5건만 가져온다.
 
-### 폴더 구조
+## 검사
 
-- `apps/web`: Next.js 앱(앱 라우터 `src/app`).
-- `apps/mobile`: Expo 앱(`expo-router`).
-- `packages/config`: ESLint/TS/PostCSS 등 공통 설정.
-- `packages/ui`, `packages/lib`, `packages/types`: 공용 UI/유틸/타입.
+`pnpm typecheck && pnpm lint && pnpm test && pnpm format:check`
 
-### 브랜치 전략
+## 배포
 
-- 메인 도메인 브랜치: `feat/<도메인>`
-  - 예) `feat/auth`, `feat/recipe`
+서버(Lightsail, 80·443 포트 열기, 도메인 A 레코드 연결 후):
 
-- 서브 작업 브랜치: `feat/<도메인>/<작업>`
-  - 예) `feat/auth/login`, `feat/recipe/detail-page`
+```bash
+cp .env.example .env              # POSTGRES_PASSWORD, CORS_ORIGIN, API_DOMAIN, FOODSAFETY_API_KEY
+docker compose --profile prod up -d --build
+docker compose --profile prod run --rm api pnpm db:import
+curl https://$API_DOMAIN/health
+```
 
-- PR 플로우 예시
-  - 작업 PR: `feat/<도메인>/<작업>` → `feat/<도메인>`
-    - 예) `feat/auth/login` → `feat/auth`
-  - 도메인 통합 PR: `feat/<도메인>` → dev
-  - 릴리즈 PR: `dev` → `main`
+웹(Vercel): Root Directory `apps/web`, 환경 변수 `API_URL`, `SITE_URL`.
 
-- 권장 규칙
-  - 한 PR은 한 작업 단위로 작게 유지(리뷰 용이)
-  - PR 제목: `[<앱>] <도메인>: <작업>` (예: `[web] auth: 로그인 페이지 마크업`)
-  - PR 설명: 변경 요약, 스크린샷/동작 GIF, 테스트 노트
+## 남은 결정
 
-### 버전 관리
-
-- 현재 버전: **v1.0.0**
-- 버전 태그는 `main` 브랜치에 릴리즈 시 생성
-- 자세한 내용은 [Deployment Guide](./docs/deployment.md) 참고
-
-### 기타
-
-- 패키지 매니저: `pnpm@8.15.4` (corepack 사용)
-- Turborepo 파이프라인: `turbo.json` 참고
-- 경로 별칭: 루트 `tsconfig.json`의 `paths` 참고
+- 난이도는 재료 개수(양념 포함)로 나눈다: 8개 이하 low, 9~11개 mid, 12개 이상 high (`energy-level.ts`). 단계 수는 90.7%가 6단계라 쓰지 않는다.
+- 재료를 하나도 못 잡은 요리는 1,156건 중 30건(2.6%). 필요하면 `ingredients.ts` 사전을 보강한다.
